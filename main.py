@@ -34,6 +34,8 @@ SITE_NAME = os.environ.get("SITE_NAME") or "星よみPLANET"
 SITE_URL = os.environ.get("SITE_URL") or "https://example.com/"
 # 投稿の下にぶら下げる案内先（無料かんたん診断の公式LINE）。サイトへの案内は LINE の中で行う
 LINE_URL = os.environ.get("LINE_URL") or "https://lin.ee/ViIxT1p"
+# 画像を作らず文章だけで投稿するテーマ
+TEXT_ONLY = ("birthmonth", "kotodama", "kotodama_love", "koyomi")
 
 
 def load_accounts(slot: str | None = None) -> list[dict]:
@@ -76,7 +78,7 @@ def cmd_generate(day: date, slot: str) -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     for theme in themes:
         fortune = build_fortune(day, theme)
-        if theme == "birthmonth":  # お昼の投稿は文章だけ（画像なし）
+        if theme in TEXT_ONLY:  # 文章だけの投稿（画像なし）
             (OUT / f"{theme}.json").write_text(json.dumps(fortune, ensure_ascii=False, indent=2), encoding="utf-8")
             print(f"生成しました: {theme}（画像なし）")
             continue
@@ -88,7 +90,13 @@ def cmd_generate(day: date, slot: str) -> None:
 
 
 def _texts_for(platform: str, fortune: dict) -> tuple[str, str | None]:
-    if fortune.get("kind") == "birthmonth":
+    kind = fortune.get("kind")
+    if kind in ("kotodama", "kotodama_love", "koyomi"):
+        if platform != "threads":
+            raise RuntimeError("言霊・お昼の暦の投稿は Threads だけに対応しています")
+        reply = f"{texts.LINE_GUIDE}\n{LINE_URL}" if fortune.get("with_guide") else None
+        return texts.threads_text(fortune), reply
+    if kind == "birthmonth":
         if platform != "threads":
             raise RuntimeError("お昼の誕生月投稿は Threads だけに対応しています")
         return texts.threads_noon(fortune), f"{texts.NOON_REPLY}\n{LINE_URL}"
