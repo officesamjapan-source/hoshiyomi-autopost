@@ -1,22 +1,24 @@
 """SNS ごとの投稿文を作る（文字数制限に合わせる）。テーマ（総合運/恋愛運）で言葉とタグを変える。
 
-文章が主役。絵文字は1投稿につき🌙を1つまで（1行目の見出しだけ）。"""
+語り手は「スナック天眼のれいこママ」（2026年12月21日に「ひかり」から変更）。
+文章が主役。絵文字は1投稿につき🍶を1つまで（1行目の見出しだけ）。"""
 from __future__ import annotations
 
 from datetime import date
 
 from . import koyomi
 
-# 投稿の下にぶら下げる、無料鑑定（公式LINE）の案内。このあとに LINE の URL が続く
-LINE_GUIDE = ("ひかりの無料鑑定を受け付けています。\n"
+# 投稿の下にぶら下げる、無料かんたん診断（公式LINE）の案内。このあとに LINE の URL が続く
+LINE_GUIDE = ("ママの無料かんたん診断、受け付けてるわよ。\n"
+              "初回限定、お一人さま一度きり。\n"
               "\n"
-              "お受け取り方法はこちら\n"
-              "① ひかり（@hoshiyomi_koi）をフォロー\n"
+              "【来店のしかた】\n"
+              "① れいこママ（@hoshiyomi_koi）をフォロー\n"
               "② 下のリンクから公式LINEを追加")
 
 STYLE = {
     "general": {
-        "icon": "🌙",
+        "icon": "🍶",
         "tags_x": "#今日の運勢 #星座占い",
         "tags_threads": "#星座占い",
         "tags_ig": ("#今日の運勢 #星座占い #12星座 #占い #星占い #運勢 #星よみ "
@@ -24,7 +26,7 @@ STYLE = {
         "reply": LINE_GUIDE,
     },
     "love": {
-        "icon": "🌙",
+        "icon": "🍶",
         "tags_x": "#恋愛運 #星座占い",
         "tags_threads": "#恋愛運",
         "tags_ig": ("#恋愛運 #今日の恋愛運 #星座占い #12星座 #恋愛占い #占い #片思い "
@@ -35,7 +37,7 @@ STYLE = {
 
 
 # Threads / Instagram の投稿に入れる呼びかけ（コメントには replies.py が自動返信する）
-COMMENT_CALL = "星座か誕生月をコメントしてくれたら、ひかりがひと言お返事します。"
+COMMENT_CALL = "星座か誕生月をコメントに置いていきなさい。ママがひと言返したげる。"
 
 
 def _style(fortune: dict) -> dict:
@@ -87,7 +89,7 @@ def threads_post(fortune: dict) -> str:
         lines.append(f"{s['rank']}位 {_with_month(s)}：{s['message']}")
     lines.append("")
     lines.append(" / ".join(f"{s['rank']}位{s['name']}×{SIGN_MONTH[s['key']]}月" for s in r[3:]))
-    lines += ["", "あなたは何位でしたか？", COMMENT_CALL, _style(fortune)["tags_threads"]]
+    lines += ["", "あんたは何位だった？", COMMENT_CALL, _style(fortune)["tags_threads"]]
     return "\n".join(lines)[:500]
 
 
@@ -105,7 +107,7 @@ def threads_noon(fortune: dict) -> str:
     else:
         kan, yomi = koyomi.kanshi(d)
         why = f"今日の干支は{kan}（{yomi}）。"
-    # 絵文字は最後の呼びかけ『🌙』の1つだけにするため、見出しには付けない
+    # 絵文字は最後の呼びかけ『🍶』の1つだけにするため、見出しには付けない
     lines = [f"{d.month}/{d.day}（{'月火水木金土日'[d.weekday()]}）{fortune['hook']}", why,
              f"そんな今日、{fortune['title']}", ""]
     lines += [f"第{s['rank']}位　{s['month']}月生まれ：{s['message']}" for s in fortune["ranking"]]
@@ -125,9 +127,10 @@ def instagram_caption(fortune: dict, site_name: str) -> str:
         lines.append(f"ラッキー：{s['lucky_item']}／{s['lucky_color']}")
         lines.append("")
     lines += [COMMENT_CALL, "",
-              "ひかりの無料鑑定を受け付けています。", "",
-              "お受け取り方法はこちら",
-              "① ひかり（@hoshiyomi_koi）をフォロー",
+              "ママの無料かんたん診断、受け付けてるわよ。",
+              "初回限定、お一人さま一度きり。", "",
+              "【来店のしかた】",
+              "① れいこママ（@hoshiyomi_koi）をフォロー",
               "② プロフィールのリンクから公式LINEを追加", "",
-              "保存して、毎日のヒントにしてくださいね。", "", _style(fortune)["tags_ig"]]
+              "保存して、明日もまた寄りなさい。", "", _style(fortune)["tags_ig"]]
     return "\n".join(lines)[:2200]
