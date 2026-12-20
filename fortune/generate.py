@@ -240,9 +240,151 @@ def build_birthmonth(day: date) -> dict:
     }
 
 
+# ---------- 言霊と暦（2026年12月21日から Threads はランキングをやめて、この形にした） ----------
+# 実績：短い言霊（2〜4行・案内なし）はいいね14〜70、ランキングは0〜1だった
+KOTODAMA = {
+    "kotodama": {"title": "朝の言霊", "focus": "人生・仕事・自分自身（朝7時に読まれる。今日を始める人の背中を押す）"},
+    "kotodama_love": {"title": "夜の恋の言霊",
+                      "focus": "恋愛・ご縁（夜21時に読まれる。片思い・恋人がいる・出会いを探している・別れた、どの人にも届く）"},
+}
+_KOTODAMA_SEEDS = {
+    "kotodama": ["頑張れない日", "遠回り", "報われない努力", "人に合わせすぎる癖", "自分を責める夜", "始めるのが遅いという不安",
+                 "比べてしまう気持ち", "休むこと", "続けること", "言いたいことを飲み込む", "年の瀬・季節の変わり目",
+                 "迷っている時間", "小さな一歩", "人の機嫌", "自分を大事にすること"],
+    "kotodama_love": ["既読のまま返事がない", "重いと思われたくない", "復縁したい気持ち", "片思いが長い", "連絡の頻度",
+                      "比べてしまう元恋人", "好きな人に合わせすぎる", "出会いがない", "大事にされない恋",
+                      "会いたい夜", "別れたあとの寂しさ", "素直になれない", "待つ恋"],
+}
+_KOTODAMA_TEMPLATES = {
+    "kotodama": [
+        "頑張れない日があったっていいのよ。\n止まってる間にも、根っこはちゃんと伸びてるんだから。",
+        "遠回りした道は、無駄じゃないの。\nその道でしか拾えなかったものが、これからのあんたを支えるのよ。",
+        "報われる人はね、運がいい人じゃないの。\n報われるまで、自分を見捨てなかった人よ。",
+        "「もう遅い」と思った日が、いちばん早い始まりの日。\n暦は、あんたの年齢なんて数えてないわよ。",
+        "人に合わせて疲れたなら、今日は自分に合わせなさい。\nそれも立派な仕事よ。",
+        "比べる相手を間違えないの。\n比べていいのは、昨日のあんただけよ。",
+    ],
+    "kotodama_love": [
+        "連絡が来ないことと、あんたの価値は関係ないの。\n待つ時間は、自分を磨く時間にしなさい。",
+        "「重いと思われたくない」って我慢してる時点で、あんたは十分やさしいのよ。\n一回くらい、用件ひとつだけ送ってごらんなさい。",
+        "大事にしてくれない人を、大事にしすぎないの。\nその分のやさしさは、まず自分に使いなさい。",
+        "縁がなかったんじゃないの。\nもっと深い縁のために、道が空けられただけよ。",
+        "会いたい夜は、会いたいって思っていいのよ。\n気持ちに嘘をつく夜のほうが、ずっと長いんだから。",
+    ],
+}
+_KOTODAMA_SCHEMA = {
+    "type": "object",
+    "properties": {"text": {"type": "string"}},
+    "required": ["text"],
+    "additionalProperties": False,
+}
+
+
+def _claude_kotodama(day: date, theme: str, seed: str) -> str:
+    import anthropic
+
+    from . import koyomi
+
+    ev = koyomi.events(day)
+    koyomi_hint = ("／今日の暦：" + "・".join(n for n, _ in ev[:2])) if ev else ""
+    focus = KOTODAMA[theme]["focus"]
+    prompt = f"""あなたは「スナック天眼」のれいこママです。
+50代の女性。辛口だけど、最後は必ず温かく背中を押す。一人称は「ママ」か「アタシ」、相手は「あんた」。
+口調は「〜なさい」「〜のよ」「〜わよ」。方言は使わない。上品さは残し、下品な言葉や人を傷つける言い方はしない。
+
+Threads に投稿する「言霊」を1つ書いてください。
+- 日付：{day.year}年{day.month}月{day.day}日（季節感を少し入れてよい）{koyomi_hint}
+- テーマ：{focus}
+- 今日の切り口：{seed}
+
+# 書き方
+- 2〜4行、全体で40〜110文字。改行で区切る。読んだ人が「私のことだ」と感じて、保存したくなる一言にする
+- 1行目で心をつかむ（逆説・言い切り・よくある思い込みをひっくり返す）。最後の行でそっと背中を押す
+- 絵文字・ハッシュタグ・URL・宣伝・鑑定の勧誘は入れない
+- 自分の経歴・実績・体験談は作らない。「霊視」「視えた」は使わない
+- 不安をあおらない。健康・お金・法律について断定しない
+- 有名な格言の言い換えだけにしない。ママ自身の言葉にする
+
+text に本文だけを入れてください。"""
+
+    client = anthropic.Anthropic()
+    response = client.beta.messages.create(
+        model=MODEL,
+        max_tokens=4000,
+        betas=["server-side-fallback-2026-07-01"],
+        fallbacks="default",
+        output_config={"effort": "medium", "format": {"type": "json_schema", "schema": _KOTODAMA_SCHEMA}},
+        messages=[{"role": "user", "content": prompt}],
+    )
+    if response.stop_reason != "end_turn":
+        raise RuntimeError(f"Claude の応答が完了しませんでした: stop_reason={response.stop_reason}")
+    text = json.loads(next(b.text for b in response.content if b.type == "text"))["text"].strip()
+    if not 20 <= len(text) <= 300:
+        raise RuntimeError(f"言霊の長さがおかしい（{len(text)}字）")
+    return text
+
+
+def build_kotodama(day: date, theme: str) -> dict:
+    """朝の言霊・夜の恋の言霊。文章だけ（画像なし）。3日に1回だけ、朝の投稿に無料診断の案内を付ける。"""
+    salt = os.environ.get("RANKING_SALT") or "hoshiyomi-planet"
+    rng = random.Random(f"{salt}-{theme}-{day.isoformat()}")
+    seed = rng.choice(_KOTODAMA_SEEDS[theme])
+    text, source = None, "template"
+    if os.environ.get("ANTHROPIC_API_KEY"):
+        try:
+            text = _claude_kotodama(day, theme, seed)
+            source = "claude"
+        except Exception as e:  # 文章生成に失敗しても投稿は止めない
+            print(f"[warn] Claude での言霊作成に失敗したためテンプレートを使います: {e}")
+    if text is None:
+        text = rng.choice(_KOTODAMA_TEMPLATES[theme])
+    return {
+        "date": day.isoformat(), "kind": theme, "title": KOTODAMA[theme]["title"],
+        "text": text, "source": source, "seed": seed,
+        "with_guide": theme == "kotodama" and day.toordinal() % 3 == 0,
+    }
+
+
+# お昼の「暦のひとこと＋参加型（番号をコメント）」。テンプレートだけで作る（AIの費用なし）
+_QUESTIONS = [
+    ("来年いちばん流れを変えたいのは、どれ？", ["仕事", "お金", "恋・ご縁", "家族", "自分自身"]),
+    ("いま、いちばんほしいのはどれ？", ["休み", "お金", "愛情", "自信", "時間"]),
+    ("いまの自分に、いちばん近いのは？", ["走り続けてる", "立ち止まってる", "迷ってる", "整えてる"]),
+    ("先に手放したいのは、どっち？", ["言いたいことを飲み込む癖", "人の機嫌を先回りして取る癖"]),
+    ("いま、いちばん気になってる人は？", ["好きな人", "家族", "職場の人", "友だち", "自分自身"]),
+    ("いちばん疲れてるのは、どこ？", ["体", "心", "人間関係", "お財布"]),
+    ("いま、いちばん言ってほしい言葉は？",["よく頑張ったね", "大丈夫よ", "あんたは悪くない", "そのままでいいの"]),
+]
+
+
+def build_koyomi(day: date) -> dict:
+    from . import koyomi
+
+    salt = os.environ.get("RANKING_SALT") or "hoshiyomi-planet"
+    rng = random.Random(f"{salt}-koyomi-{day.isoformat()}")
+    ev = koyomi.events(day)
+    if ev:
+        names = "・".join(n for n, _ in ev[:2])
+        why = f"今日は{names}。{ev[0][1]}よ。"
+    else:
+        kan, yomi = koyomi.kanshi(day)
+        why = f"今日の干支は{kan}（{yomi}）。"
+    question, options = rng.choice(_QUESTIONS)
+    lines = [f"{day.month}/{day.day}（{'月火水木金土日'[day.weekday()]}）お昼のカウンターから", why, "",
+             question]
+    lines += [f"{i + 1} {o}" for i, o in enumerate(options)]
+    lines += ["", "番号だけ置いていきなさい。ママがひと言返すわ🍶"]
+    return {"date": day.isoformat(), "kind": "koyomi", "title": "お昼の暦", "source": "template",
+            "text": "\n".join(lines)}
+
+
 def build_fortune(day: date, theme: str = "general") -> dict:
     if theme == "birthmonth":
         return build_birthmonth(day)
+    if theme in KOTODAMA:
+        return build_kotodama(day, theme)
+    if theme == "koyomi":
+        return build_koyomi(day)
     if theme not in THEMES:
         raise ValueError(f"未対応のテーマ: {theme}（{', '.join(THEMES)} のどれか）")
     order = rank_signs(day, theme)

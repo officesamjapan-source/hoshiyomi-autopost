@@ -118,6 +118,11 @@ def threads_noon(fortune: dict) -> str:
 NOON_REPLY = LINE_GUIDE
 
 
+def threads_text(fortune: dict) -> str:
+    """言霊（朝・夜）とお昼の暦。本文は generate.py で作ってある（文章だけ・画像なし）。"""
+    return fortune["text"][:500]
+
+
 def instagram_caption(fortune: dict, site_name: str) -> str:
     """Instagram: 上限2200字。本文のリンクは押せないのでプロフィールへ誘導。"""
     lines = [_head(fortune), f"{_label(fortune)}：{fortune['theme']}", _koyomi(fortune), ""]
