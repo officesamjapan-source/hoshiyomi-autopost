@@ -118,6 +118,66 @@ def moon_phase(day: date) -> str | None:
     return None
 
 
+# ---------------- 旧暦と六曜 ----------------
+ROKUYO = ["大安", "赤口", "先勝", "友引", "先負", "仏滅"]
+
+
+def _new_moon_on_or_before(day: date) -> date:
+    for back in range(0, 32):
+        d = day - timedelta(days=back)
+        if moon_phase(d) == "新月":
+            return d
+    raise RuntimeError("新月が見つかりません")
+
+
+def _chuki_month(start: date) -> int | None:
+    """旧暦の月（新月の日から次の新月の前日まで）に含まれる中気から、月の番号を出す。中気がなければ None（閏月）。"""
+    for k in range(0, 31):
+        d = start + timedelta(days=k)
+        if k > 0 and moon_phase(d) == "新月":
+            break
+        term = solar_term(d)
+        if term:
+            idx = SOLAR_TERMS.index(term)
+            if idx % 2 == 0:  # 中気（春分・穀雨・小満…冬至・大寒・雨水）
+                return (idx // 2 + 1) % 12 + 1
+    return None
+
+
+def lunar_date(day: date) -> tuple[int, int, bool]:
+    """旧暦の (月, 日, 閏月か)。簡易計算なので、新月や中気が日付の境目ぎりぎりの月は1日ずれることがある。"""
+    start = _new_moon_on_or_before(day)
+    month = _chuki_month(start)
+    leap = month is None
+    if leap:  # 閏月は前の月と同じ番号
+        month = _chuki_month(_new_moon_on_or_before(start - timedelta(days=1))) or 1
+    return month, (day - start).days + 1, leap
+
+
+def rokuyo(day: date) -> str:
+    """六曜（大安・赤口・先勝・友引・先負・仏滅）。旧暦の (月 + 日) を 6 で割った余りで決まる。"""
+    month, d, _ = lunar_date(day)
+    return ROKUYO[(month + d) % 6]
+
+
+# ---------------- 年中行事（Threads のトレンドに出やすい日） ----------------
+_GYOUJI = {
+    (1, 1): ("元日", "一年の始まりの日"), (1, 7): ("七草", "七草がゆで一年の無病息災を願う日"),
+    (1, 11): ("鏡開き", "お供えの鏡餅をいただいて、福を分けてもらう日"),
+    (2, 14): ("バレンタイン", "想いを伝える日"), (3, 3): ("ひな祭り", "女の子の健やかな成長を願う日"),
+    (5, 5): ("こどもの日", "端午の節句"), (7, 7): ("七夕", "願いごとを星に託す日"),
+    (12, 24): ("クリスマスイブ", "大切な人を想う夜"), (12, 25): ("クリスマス", "大切な人を想う日"),
+    (12, 31): ("大晦日", "一年を締めくくる日"),
+}
+
+
+def gyouji(day: date) -> tuple[str, str] | None:
+    """その日の年中行事。節分（立春の前日）も含める。"""
+    if solar_term(day + timedelta(days=1)) == "立春":
+        return ("節分", "季節の分かれ目。鬼を払って福を呼び込む日")
+    return _GYOUJI.get((day.month, day.day))
+
+
 # ---------------- 吉日・暦のできごと ----------------
 def events(day: date) -> list[tuple[str, str]]:
     """その日の暦のできごと（名前, ひと言）。大事なものから順に並べる。"""
@@ -146,6 +206,11 @@ def events(day: date) -> list[tuple[str, str]]:
     term = solar_term(day)
     if term:
         out.append((term, _TERM_NOTE.get(term, "季節の節目")))
+    try:
+        if rokuyo(day) == "大安":
+            out.append(("大安", "何をするにも良いと言われる日"))
+    except Exception:  # 六曜の計算に失敗しても、ほかの暦は出す
+        pass
     if 29 <= i <= 44:  # 癸巳〜戊申の16日間
         out.append(("天一天上", "どの方角へ出かけても良いと言われる期間"))
     return out

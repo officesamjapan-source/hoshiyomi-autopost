@@ -255,14 +255,29 @@ _KOTODAMA_SEEDS = {
                       "比べてしまう元恋人", "好きな人に合わせすぎる", "出会いがない", "大事にされない恋",
                       "会いたい夜", "別れたあとの寂しさ", "素直になれない", "待つ恋"],
 }
+# AI を使わない（費用なし）ので、日付で順番に回す（同じ文が近い日に重ならないように）
 _KOTODAMA_TEMPLATES = {
     "kotodama": [
         "頑張れない日があったっていいのよ。\n止まってる間にも、根っこはちゃんと伸びてるんだから。",
         "遠回りした道は、無駄じゃないの。\nその道でしか拾えなかったものが、これからのあんたを支えるのよ。",
         "報われる人はね、運がいい人じゃないの。\n報われるまで、自分を見捨てなかった人よ。",
-        "「もう遅い」と思った日が、いちばん早い始まりの日。\n暦は、あんたの年齢なんて数えてないわよ。",
         "人に合わせて疲れたなら、今日は自分に合わせなさい。\nそれも立派な仕事よ。",
         "比べる相手を間違えないの。\n比べていいのは、昨日のあんただけよ。",
+        "全部うまくやろうとしなくていいの。\nひとつ丁寧にやれた日は、ちゃんと勝ちよ。",
+        "「ちゃんとしなきゃ」が口ぐせの人ほど、もう十分ちゃんとしてるのよ。\n今日は少し肩の力を抜きなさい。",
+        "嫌われないように生きると、自分に嫌われるわよ。\nたまには「いやです」って言っていいの。",
+        "迷ってるってことは、どっちも大事ってこと。\n焦らなくていい、答えは顔を洗ってるうちに出るものよ。",
+        "あんたが笑ってると、周りが楽になるの。\nだからまず、あんたが楽になりなさい。",
+        "失くしたものを数える夜より、\n残ってるものを数える朝のほうが、運はよく回るのよ。",
+        "誰かの期待に応える前に、\n自分の「こうしたい」を一回聞いてあげなさい。",
+        "小さな一歩をバカにしないの。\n大きな一歩も、最初はみんな小さかったんだから。",
+        "人の機嫌はあんたの責任じゃないのよ。\nあんたが守るのは、あんたの機嫌。",
+        "休むのも、立派な前進よ。\n疲れた体で走っても、運は逃げていくだけ。",
+        "今のしんどさは、器が大きくなってる途中の痛みよ。\nちゃんと、広がってるからね。",
+        "言いたいことを飲み込んでばかりいると、心が胸やけするの。\nひとつだけ、やさしく言ってごらんなさい。",
+        "続けてきたことは、裏切らないわよ。\nたとえ誰も見てなくても、暦はちゃんと見てる。",
+        "「私なんて」は、今日でおしまい。\nその言葉、ママが預かっとくわ。",
+        "朝が来たってことは、やり直していいってことよ。\n昨日の自分は、昨日に置いてきなさい。",
     ],
     "kotodama_love": [
         "連絡が来ないことと、あんたの価値は関係ないの。\n待つ時間は、自分を磨く時間にしなさい。",
@@ -270,6 +285,19 @@ _KOTODAMA_TEMPLATES = {
         "大事にしてくれない人を、大事にしすぎないの。\nその分のやさしさは、まず自分に使いなさい。",
         "縁がなかったんじゃないの。\nもっと深い縁のために、道が空けられただけよ。",
         "会いたい夜は、会いたいって思っていいのよ。\n気持ちに嘘をつく夜のほうが、ずっと長いんだから。",
+        "追いかける恋に疲れたら、一回立ち止まりなさい。\n本物のご縁は、走らなくても隣に来るものよ。",
+        "既読のままの画面を見つめる夜は、もう終わり。\nスマホを置いて、温かいお茶でも飲みなさい。",
+        "あんたを不安にさせる人より、\nあんたを安心させる人を選びなさい。それが運のいい恋よ。",
+        "好きな人に合わせすぎて、自分が消えてない？\nあんたらしさに惚れる人が、ちゃんといるのよ。",
+        "忘れられない人がいるなら、無理に忘れなくていいの。\n思い出が、いつか笑い話になる日まで待ちなさい。",
+        "素直になれない夜は、ひと言でいいのよ。\n「ありがとう」だけで、ご縁はちゃんとつながるから。",
+        "出会いがないんじゃないの。\nまだ、あんたの良さに気づく人とすれ違ってないだけよ。",
+        "恋の答えを急がないの。\n実がなるのに季節がいるように、ご縁にも時期があるのよ。",
+        "大切にされたいなら、まず自分を大切に扱いなさい。\n人はね、あんたの扱い方を見て真似するのよ。",
+        "寂しさで選んだ恋は、寂しさを連れてくるの。\n今夜は、ひとりの時間を味方にしなさい。",
+        "「この人じゃなきゃ」って思うほど、少し距離をとりなさい。\n見えなかったものが見えてくるから。",
+        "泣いた分だけ、次の恋はやさしくなれるのよ。\n今夜の涙は、無駄じゃないからね。",
+        "ご縁は、追いかけると逃げて、整えると寄ってくるの。\nまずは今夜、ゆっくり眠りなさい。",
     ],
 }
 _KOTODAMA_SCHEMA = {
@@ -337,11 +365,13 @@ def build_kotodama(day: date, theme: str) -> dict:
         except Exception as e:  # 文章生成に失敗しても投稿は止めない
             print(f"[warn] Claude での言霊作成に失敗したためテンプレートを使います: {e}")
     if text is None:
-        text = rng.choice(_KOTODAMA_TEMPLATES[theme])
+        pool = _KOTODAMA_TEMPLATES[theme]
+        text = pool[day.toordinal() % len(pool)]
     return {
         "date": day.isoformat(), "kind": theme, "title": KOTODAMA[theme]["title"],
         "text": text, "source": source, "seed": seed,
         "with_guide": theme == "kotodama" and day.toordinal() % 3 == 0,
+        "topic": "恋愛" if theme == "kotodama_love" else "言霊",
     }
 
 
@@ -375,10 +405,101 @@ def build_koyomi(day: date) -> dict:
     lines += [f"{i + 1} {o}" for i, o in enumerate(options)]
     lines += ["", "番号だけ置いていきなさい。ママがひと言返すわ🍶"]
     return {"date": day.isoformat(), "kind": "koyomi", "title": "お昼の暦", "source": "template",
-            "text": "\n".join(lines)}
+            "text": "\n".join(lines), "topic": ev[0][0] if ev else "占い"}
+
+
+# ---------- 朝の縁起投稿（2026年12月23日〜） ----------
+# 伸びている占いアカウントの型：その日の暦・行事 ＋ 縁起のいい画像 ＋ 短い言い切り ＋ コメントで参加。
+# 根拠のない約束（「30分以内にいいことが起こる」など）は書かない。「〜と言われる日」「縁起をおすそ分け」まで。
+# 画像は Gemini で作りためたもの（assets/engi/）。AI の費用はかからない。
+ENGI_DIR = "assets/engi"
+
+# 暦のできごと → 画像の種類（assets/engi/<種類>_NN.jpg / .gif）
+_ENGI_IMAGE = {
+    "天赦日": "tensha", "一粒万倍日": "ichiryu", "己巳の日": "mi|kinun", "巳の日": "mi|kinun", "寅の日": "tora|kinun",
+    "甲子の日": "hinode", "新月": "shingetsu", "満月": "mangetsu", "大安": "taian",
+    "元日": "hinode", "七草": "fuyu", "鏡開き": "kaiun", "節分": "fuyu", "バレンタイン": "en",
+    "ひな祭り": "taian", "こどもの日": "kaiun", "七夕": "shingetsu", "クリスマスイブ": "en",
+    "クリスマス": "en", "大晦日": "hinode",
+}
+
+# コメントで参加してもらう一言（ママの口調。「いいねして」とだけ頼む形にはしない）
+_ENGI_CALLS = [
+    "受け取る人は「🍶」をひとつ置いていきなさい。\nママがご縁をおすそ分けしたげる。",
+    "この流れに乗りたい人は、「乗った」ってひと言置いていきなさい。",
+    "「受け取りました」って書いた人から、運は動き出すのよ。",
+    "あんたの願いごと、ひと言だけ置いていきなさい。ママが読んでおくわ。",
+    "今日のお守りがわりに、保存しときなさい。\n「🍶」を置いてくれたら、ママがひと言返すわ。",
+]
+
+# できごとごとの本文（{note} にひと言の説明が入る）
+_ENGI_BODIES = {
+    "天赦日": ["暦の上でいちばんの吉日って言われてる日よ。\n始めたいことがあるなら、今日がいちばん。",
+               "天がすべてを赦す日。\n昨日までの失敗は、今日で帳消しにしていいのよ。"],
+    "一粒万倍日": ["一粒のもみが、万倍の稲穂になる日。\n今日まいた種は、大きく実るって言われてるわ。",
+                 "始めたことが万倍になって返ってくる日。\n小さくていいから、ひとつ始めなさい。"],
+    "己巳の日": ["60日に一度の、弁財天さまの特別なご縁日。\nお財布を整えるなら今日よ。"],
+    "巳の日": ["弁財天さまのご縁日。\n金運と芸事のご縁を、そっといただきなさい。",
+               "白蛇は、弁財天さまのお使いって言われてるの。\n今日はお金のことを、やさしく整える日よ。"],
+    "寅の日": ["金運招来の日。\n虎は千里を行って千里を帰るって言うでしょ。出したお金が戻ってくる日よ。"],
+    "甲子の日": ["60日に一度の、始まりの日。\n新しいことを始めるのにちょうどいいわ。"],
+    "新月": ["新しい願いごとを始める夜。\n欲しいものじゃなくて、なりたい自分を決めなさい。"],
+    "満月": ["満ちた月は、手放しの合図。\nもう要らないもの、今夜ひとつ置いていきなさい。"],
+    "大安": ["何をするにも良いって言われてる日。\n迷ってたこと、今日は一歩だけ進めなさい。"],
+}
+_ENGI_DEFAULT = ["{note}。\n今日の流れに、そっと乗っていきなさい。"]
+
+
+def _engi_media(kind: str, rng: random.Random, use_video: bool) -> tuple[str | None, str | None]:
+    """(画像のパス, 動画の元GIFのパス)。assets/engi にあるものから選ぶ。"""
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parent.parent / ENGI_DIR
+    kinds = kind.split("|")  # "mi|kinun" のように複数の種類から選べる
+
+    def pick(ext: str) -> list:
+        return sorted(p for k in kinds for p in root.glob(f"{k}_*.{ext}"))
+
+    if use_video:
+        gifs = pick("gif") or sorted(root.glob("*.gif"))
+        if gifs:
+            return None, f"{ENGI_DIR}/{rng.choice(gifs).name}"
+    jpgs = pick("jpg") or sorted(root.glob("kaiun_*.jpg")) or sorted(root.glob("*.jpg"))
+    return (f"{ENGI_DIR}/{rng.choice(jpgs).name}" if jpgs else None), None
+
+
+def build_engi(day: date) -> dict:
+    """朝の縁起投稿。暦のできごと・年中行事がある日だけ。ない日は朝の言霊にする。"""
+    from . import koyomi
+
+    gy = koyomi.gyouji(day)
+    ev = ([gy] if gy else []) + koyomi.events(day)
+    ev = [e for e in ev if e[0] != "天一天上"]  # 16日間続くので主役にしない
+    if not ev:
+        return build_kotodama(day, "kotodama")
+    salt = os.environ.get("RANKING_SALT") or "hoshiyomi-planet"
+    rng = random.Random(f"{salt}-engi-{day.isoformat()}")
+    main_name, note = ev[0]
+    names = "と".join(n for n, _ in ev[:2])
+    head = f"今日は{names}が重なる日。" if len(ev) >= 2 else f"今日は{main_name}。"
+    bodies = _ENGI_BODIES.get(main_name) or [b.format(note=note) for b in _ENGI_DEFAULT]
+    body = bodies[day.toordinal() % len(bodies)]
+    call = _ENGI_CALLS[day.toordinal() % len(_ENGI_CALLS)]
+    text = f"{head}\n{body}\n\n{call}"
+    # 動画（GIF から作る）は週に1回くらい
+    default_kind = "fuyu|hinode" if day.month in (12, 1, 2) else "hinode|kaiun"  # 二十四節気など
+    image, video_src = _engi_media(_ENGI_IMAGE.get(main_name, default_kind), rng,
+                                   use_video=day.toordinal() % 7 == 0)
+    return {
+        "date": day.isoformat(), "kind": "engi", "title": "朝の縁起", "source": "template",
+        "text": text, "image": image, "video_src": video_src, "topic": main_name,
+        "with_guide": day.toordinal() % 3 == 0,
+    }
 
 
 def build_fortune(day: date, theme: str = "general") -> dict:
+    if theme == "engi":
+        return build_engi(day)
     if theme == "birthmonth":
         return build_birthmonth(day)
     if theme in KOTODAMA:

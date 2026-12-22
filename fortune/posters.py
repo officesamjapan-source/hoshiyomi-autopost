@@ -28,7 +28,7 @@ THREADS_API = "https://graph.threads.net/v1.0"
 
 
 def _threads_wait(container_id: str, token: str) -> None:
-    for _ in range(20):
+    for _ in range(40):  # 動画は処理に時間がかかるので最大約3分待つ
         r = requests.get(f"{THREADS_API}/{container_id}",
                          params={"fields": "status,error_message", "access_token": token}, timeout=TIMEOUT)
         data = _check(r, "Threads ステータス確認")
@@ -51,10 +51,24 @@ def _threads_publish(params: dict, token: str, user_id: str) -> str:
 
 
 def post_threads(text: str, image_url: str | None, reply_text: str | None,
-                 token: str, user_id: str = "me") -> str:
-    params = {"media_type": "IMAGE", "image_url": image_url, "text": text} if image_url \
-        else {"media_type": "TEXT", "text": text}
-    post_id = _threads_publish(params, token, user_id)
+                 token: str, user_id: str = "me", video_url: str | None = None,
+                 topic: str | None = None) -> str:
+    if video_url:
+        params = {"media_type": "VIDEO", "video_url": video_url, "text": text}
+    elif image_url:
+        params = {"media_type": "IMAGE", "image_url": image_url, "text": text}
+    else:
+        params = {"media_type": "TEXT", "text": text}
+    if topic:  # トピック（1投稿に1つ、50字まで）。その話題を見ている人に表示されやすくなる
+        params["topic_tag"] = topic.replace(".", "").replace("&", "")[:50]
+    try:
+        post_id = _threads_publish(params, token, user_id)
+    except RuntimeError as e:
+        if topic and "topic" in str(e).lower():  # トピックが原因で断られたら、トピックなしでもう一度
+            params.pop("topic_tag", None)
+            post_id = _threads_publish(params, token, user_id)
+        else:
+            raise
     if reply_text:
         _threads_publish({"media_type": "TEXT", "text": reply_text, "reply_to_id": post_id}, token, user_id)
     return post_id
