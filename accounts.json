@@ -1,11 +1,11 @@
 {
-  "_説明": "投稿先の一覧。slot は morning（朝7時）・noon（昼12時）・evening（夜21時）。theme は kotodama（朝の言霊）・koyomi（お昼の暦と番号コメント）・kotodama_love（夜の恋の言霊）・general（総合運ランキング）・love（恋愛運ランキング）・birthmonth（誕生月TOP5）。kotodama・koyomi・kotodama_love・birthmonth は Threads のみ・画像なし。*_env はGitHub Secretsの名前。Secretが未登録のものは自動でスキップされます。2026年12月21日、Threads をランキングから言霊に変更（語り手はスナック天眼のれいこママ）。",
+  "_説明": "投稿先の一覧。slot は morning（朝7時）・noon（昼12時30分）・evening（夜20時）。theme は engi（朝の縁起投稿：吉日・行事の日は画像か動画＋コメント参加、ない日は言霊）・kotodama（朝の言霊）・koyomi（お昼の暦と番号コメント）・kotodama_love（夜の恋の言霊）・general（総合運ランキング）・love（恋愛運ランキング）・birthmonth（誕生月TOP5）。engi・kotodama・koyomi・kotodama_love・birthmonth は Threads のみ。*_env はGitHub Secretsの名前。Secretが未登録のものは自動でスキップされます。2026年12月21日、Threads をランキングから言霊に変更（語り手はスナック天眼のれいこママ）。2026年12月23日、朝を縁起投稿に、時刻を 7:00／12:30／20:00 に変更。",
   "accounts": [
     {
-      "name": "Threads 朝（言霊）",
+      "name": "Threads 朝（縁起・言霊）",
       "platform": "threads",
       "slot": "morning",
-      "theme": "kotodama",
+      "theme": "engi",
       "token_env": "THREADS_ACCESS_TOKEN_1"
     },
     {

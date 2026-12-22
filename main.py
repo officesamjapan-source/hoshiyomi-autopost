@@ -35,7 +35,22 @@ SITE_URL = os.environ.get("SITE_URL") or "https://example.com/"
 # 投稿の下にぶら下げる案内先（無料かんたん診断の公式LINE）。サイトへの案内は LINE の中で行う
 LINE_URL = os.environ.get("LINE_URL") or "https://lin.ee/ViIxT1p"
 # 画像を作らず文章だけで投稿するテーマ
-TEXT_ONLY = ("birthmonth", "kotodama", "kotodama_love", "koyomi")
+TEXT_ONLY = ("birthmonth", "kotodama", "kotodama_love", "koyomi", "engi")
+
+
+def gif_to_mp4(src: Path, dst: Path) -> None:
+    """Gemini で作った GIF を、Threads が受け付ける MP4（H.264・無音の AAC・先頭に moov）にする。
+    GitHub Actions の ubuntu には ffmpeg が入っている。5秒未満なら繰り返して約6秒にする。"""
+    import subprocess
+
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    subprocess.run([
+        "ffmpeg", "-y", "-stream_loop", "2", "-i", str(src),
+        "-f", "lavfi", "-i", "anullsrc=channel_layout=stereo:sample_rate=44100",
+        "-t", "6", "-vf", "scale=trunc(iw/2)*2:trunc(ih/2)*2,fps=24,format=yuv420p",
+        "-c:v", "libx264", "-profile:v", "high", "-c:a", "aac", "-b:a", "64k",
+        "-shortest", "-movflags", "+faststart", str(dst),
+    ], check=True, capture_output=True)
 
 
 def load_accounts(slot: str | None = None) -> list[dict]:
@@ -78,9 +93,20 @@ def cmd_generate(day: date, slot: str) -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     for theme in themes:
         fortune = build_fortune(day, theme)
-        if theme in TEXT_ONLY:  # 文章だけの投稿（画像なし）
+        if fortune.get("video_src"):  # 縁起投稿の動画（GIF → MP4）
+            video_rel = f"cards/{day.isoformat()}-{theme}.mp4"
+            try:
+                gif_to_mp4(ROOT / fortune["video_src"], ROOT / video_rel)
+                fortune["video"] = video_rel
+            except Exception as e:  # 変換できなければ画像で出す
+                print(f"[warn] 動画に変換できなかったので画像で投稿します: {e}")
+                from fortune.generate import ENGI_DIR
+                jpgs = sorted((ROOT / ENGI_DIR).glob("*.jpg"))
+                fortune["image"] = f"{ENGI_DIR}/{jpgs[0].name}" if jpgs else None
+        if theme in TEXT_ONLY:  # 画像を作らない投稿（縁起投稿は作りためた画像を使う）
             (OUT / f"{theme}.json").write_text(json.dumps(fortune, ensure_ascii=False, indent=2), encoding="utf-8")
-            print(f"生成しました: {theme}（画像なし）")
+            media = fortune.get("video") or fortune.get("image") or "画像なし"
+            print(f"生成しました: {fortune.get('kind', theme)}（{media}、トピック: {fortune.get('topic')}）")
             continue
         card_rel = f"cards/{day.isoformat()}-{theme}.jpg"
         make_card(fortune, ROOT / card_rel, SITE_NAME)
@@ -91,9 +117,9 @@ def cmd_generate(day: date, slot: str) -> None:
 
 def _texts_for(platform: str, fortune: dict) -> tuple[str, str | None]:
     kind = fortune.get("kind")
-    if kind in ("kotodama", "kotodama_love", "koyomi"):
+    if kind in ("kotodama", "kotodama_love", "koyomi", "engi"):
         if platform != "threads":
-            raise RuntimeError("言霊・お昼の暦の投稿は Threads だけに対応しています")
+            raise RuntimeError("言霊・お昼の暦・縁起の投稿は Threads だけに対応しています")
         reply = f"{texts.LINE_GUIDE}\n{LINE_URL}" if fortune.get("with_guide") else None
         return texts.threads_text(fortune), reply
     if kind == "birthmonth":
@@ -114,7 +140,7 @@ def _already_posted(acc: dict, body: str) -> bool:
     GitHub の定期実行が遅れて、手動実行と二重に投稿されるのを防ぐ。"""
     from fortune import posters
 
-    head = body.splitlines()[0]
+    head = body[:60]  # 縁起投稿は1行目（「今日は大安。」など）が別の日と同じになりうるので、長めに比べる
     p = acc["platform"]
     try:
         if p == "threads":
@@ -134,9 +160,11 @@ def _post_one(acc: dict, fortune: dict, body: str, reply: str | None) -> str:
 
     p = acc["platform"]
     if p == "threads":
-        image = image_url_for(fortune["card"]) if fortune.get("card") else None
-        return posters.post_threads(body, image, reply,
-                                    token=env(acc["token_env"]), user_id=_uid(acc))
+        media = fortune.get("card") or fortune.get("image")
+        image = image_url_for(media) if media else None
+        video = image_url_for(fortune["video"]) if fortune.get("video") else None
+        return posters.post_threads(body, image, reply, token=env(acc["token_env"]), user_id=_uid(acc),
+                                    video_url=video, topic=fortune.get("topic"))
     if p == "instagram":
         user_id = _uid(acc)
         return posters.post_instagram(body, image_url_for(fortune["card"]),
@@ -157,6 +185,9 @@ def cmd_post(dry_run: bool, slot: str) -> int:
 
         if dry_run:
             print(f"===== {acc['name']}（{len(body)}字） =====\n{body}")
+            media = fortune.get("video") or fortune.get("card") or fortune.get("image")
+            if media or fortune.get("topic"):
+                print(f"--- 画像・動画: {media or 'なし'} ／ トピック: {fortune.get('topic') or 'なし'}")
             if reply:
                 print(f"--- リプライ ---\n{reply}")
             print()
