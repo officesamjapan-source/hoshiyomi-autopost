@@ -1,12 +1,13 @@
-name: 毎日の占い投稿（朝7時・昼12時・夜21時）
+name: 毎日の占い投稿（朝7時・昼12時30分・夜20時）
 
 on:
   schedule:
-    # 日本時間 6:55 = 21:55 UTC（総合運）、11:55 = 2:55 UTC（誕生月TOP5）、20:55 = 11:55 UTC（恋愛運）
-    # 混雑しやすい「ちょうど0分」を避けて少し前にしています。それでも数分〜30分ほど遅れることがあります
-    - cron: "55 21 * * *"
-    - cron: "55 2 * * *"
-    - cron: "55 11 * * *"
+    # 日本時間 7:00 = 22:00 UTC（朝）、12:30 = 3:30 UTC（昼）、20:00 = 11:00 UTC（夜）
+    # GitHub の定期実行は数時間遅れることがある。遅れても枠が入れ替わらないよう、
+    # 下の SLOT は「どの予定（cron）で起動したか」で朝・昼・夜を決める（時刻では決めない）
+    - cron: "0 22 * * *"
+    - cron: "30 3 * * *"
+    - cron: "0 11 * * *"
   workflow_dispatch:      # Actions 画面から手動実行もできる
     inputs:
       dry_run:
@@ -30,8 +31,8 @@ jobs:
   post:
     runs-on: ubuntu-latest
     env:
-      # 定期実行は時刻で朝・夜を自動判定。手動実行は選んだ枠
-      SLOT: ${{ inputs.slot || 'auto' }}
+      # 定期実行は起動した予定（cron）で朝・昼・夜を決める。手動実行は選んだ枠
+      SLOT: ${{ inputs.slot || (github.event.schedule == '0 22 * * *' && 'morning') || (github.event.schedule == '30 3 * * *' && 'noon') || (github.event.schedule == '0 11 * * *' && 'evening') || 'auto' }}
     steps:
       - uses: actions/checkout@v4
 
