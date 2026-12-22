@@ -19,6 +19,10 @@ on:
         type: choice
         options: [auto, morning, noon, evening]
         default: auto
+      date:
+        description: "確認用の日付（例 2027-01-02。空なら今日）"
+        type: string
+        default: ""
 
 permissions:
   contents: write   # 画像をリポジトリに保存するため
@@ -51,7 +55,8 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           RANKING_SALT: ${{ secrets.RANKING_SALT }}
           SITE_NAME: ${{ vars.SITE_NAME }}
-        run: python main.py generate --slot $SLOT
+          DAY: ${{ inputs.date || '' }}
+        run: python main.py generate --slot $SLOT ${DAY:+--date $DAY}
 
       - name: 画像をリポジトリに保存（Threads/Instagram が画像URLを読むため）
         run: |
