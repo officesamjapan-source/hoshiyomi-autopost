@@ -259,10 +259,72 @@ skip のときは text を空にし、reason に理由を短く書く。"""
     return data
 
 
-# AI が使えないときの、言霊・暦の投稿への返信（危ない内容を見分けられないので、短いコメントにだけ返す）
-_TEMPLATE_GENERAL = ["置いてってくれてありがとね。今日もよく頑張ってるわよ、あんた🍶",
-                     "ありがとね。ちゃんと届いてるわよ。無理しすぎないで、たまには自分を甘やかしなさい。",
-                     "置いてってくれてありがとね。その一歩、ママはちゃんと見てるわよ🍶"]
+# AI が使えないときの、言霊・暦・縁起の投稿への返信（危ない内容を見分けられないので、短いコメントにだけ返す）
+# 同じ返事が並ぶと機械っぽく見えるので、投稿の種類ごとにたくさん用意しておく
+_TEMPLATE_GENERAL = [  # 言霊（朝・夜）
+    "置いてってくれてありがとね。今日もよく頑張ってるわよ、あんた🍶",
+    "ありがとね。ちゃんと届いてるわよ。無理しすぎないで、たまには自分を甘やかしなさい。",
+    "置いてってくれてありがとね。その一歩、ママはちゃんと見てるわよ🍶",
+    "読んでくれてありがとね。あんたの今日が、少しでも軽くなりますように🍶",
+    "ちゃんと受け取ったわよ。あんたはあんたのままで大丈夫。",
+    "ありがとね。しんどい日は、ここに寄って一息つきなさい🍶",
+    "その言葉、ママがしっかり預かっとくわ。今日もいってらっしゃい。",
+    "来てくれてうれしいわ。肩の力、ちょっと抜いていきなさいね🍶",
+    "ありがとね。あんたが頑張ってること、ちゃんと伝わってるわよ。",
+    "ふふ、いい顔してそうね。その調子で、自分にやさしくしなさい🍶",
+    "置いてってくれたの、ちゃんと見えてるわよ。今夜はゆっくり休みなさいね。",
+    "ありがとね。焦らなくていいの。あんたのペースで十分よ🍶",
+]
+_TEMPLATE_ENGI = [  # 朝の縁起投稿（「🍶を置いていきなさい」などへの返事）
+    "ちゃんと受け取ったわね。今日のご縁、あんたにも回っていきますように🍶",
+    "置いてってくれてありがとね。いい流れ、そっとおすそ分けしといたわよ🍶",
+    "受け取ったわね。今日は「いいことあるかも」って顔で過ごしなさい🍶",
+    "ありがとね。運はね、受け取るって決めた人のところに来るのよ🍶",
+    "その願い、ママも一緒に暦に乗せとくわ。叶いますように🍶",
+    "いいわね、その素直さが運を呼ぶのよ。今日もいってらっしゃい🍶",
+    "ちゃんと届いたわよ。今日はひとつ、自分にご褒美をあげなさい🍶",
+    "乗ったわね。流れに乗った人から、運は動き出すのよ🍶",
+    "受け取ったなら、あとは笑ってなさい。運は笑顔に寄ってくるのよ🍶",
+    "ありがとね。今日のあんたに、いいご縁がありますように🍶",
+    "置いてってくれてうれしいわ。今日のお守り、ちゃんと持っていきなさいね🍶",
+    "その一言で、もう半分は叶ってるのよ。あとは一歩だけ進みなさい🍶",
+]
+_TEMPLATE_KOYOMI = [  # お昼の番号コメント（{choice} に選んだ答えが入る）
+    "「{choice}」を選んだのね。正直でよろしい。その気持ち、大事にしなさい🍶",
+    "「{choice}」ね。わかるわよ。今日はそこに、少しだけ手をかけてあげなさい🍶",
+    "「{choice}」を選ぶあんた、ちゃんと自分のことわかってるじゃない🍶",
+    "「{choice}」ね。答えてくれてありがとね。午後もいってらっしゃい🍶",
+    "「{choice}」か。いい選択よ。気づいたときが、変わりどきなの🍶",
+    "「{choice}」を置いてってくれたのね。ママも同じよ、ふふ🍶",
+    "「{choice}」ね。焦らなくていいから、少しずつでいいのよ🍶",
+    "「{choice}」を選んだあんたに、今日はいい風が吹くわよ🍶",
+]
+_CIRCLED = "①②③④⑤⑥⑦⑧⑨"
+
+
+def _choice_from(post_text: str, comment: str) -> str | None:
+    """お昼の投稿のコメント「2」「２番」「②」などから、選んだ答え（投稿の「2 お金」の「お金」）を取り出す。"""
+    s = comment.strip().translate(str.maketrans("０１２３４５６７８９", "0123456789"))
+    for i, ch in enumerate(_CIRCLED):
+        s = s.replace(ch, str(i + 1))
+    m = re.match(r"^\D{0,3}([1-9])", s)
+    if not m:
+        return None
+    n = m.group(1)
+    for line in post_text.splitlines():
+        if line.startswith(f"{n} "):
+            return line[len(n) + 1:].strip() or None
+    return None
+
+
+def _template_general(post_text: str, comment: str) -> str:
+    if "番号だけ置いていきなさい" in post_text:  # お昼の暦（番号コメント）
+        choice = _choice_from(post_text, comment)
+        if choice:
+            return random.choice(_TEMPLATE_KOYOMI).format(choice=choice)
+    if any(k in post_text for k in ("置いていきなさい", "書いた人から", "置いてくれたら")):  # 朝の縁起投稿
+        return random.choice(_TEMPLATE_ENGI)
+    return random.choice(_TEMPLATE_GENERAL)
 
 
 def make_reply(post_text: str, comment: str, found: dict) -> dict:
@@ -277,7 +339,7 @@ def make_reply(post_text: str, comment: str, found: dict) -> dict:
     if general:
         if len(comment.strip()) > 20:
             return {"action": "skip", "reason": "AIが使えず、長いコメントの中身を確かめられない", "text": ""}
-        return {"action": "reply", "reason": "テンプレート", "text": random.choice(_TEMPLATE_GENERAL)}
+        return {"action": "reply", "reason": "テンプレート", "text": _template_general(post_text, comment)}
     return _template_reply(post_text, found)
 
 
