@@ -13,7 +13,7 @@ LINE_GUIDE = ("ママの無料かんたん診断、受け付けてるわよ。\n
               "初回限定、お一人さま一度きり。\n"
               "\n"
               "【来店のしかた】\n"
-              "① れいこママ（@hoshiyomi_koi）をフォロー\n"
+              "① れいこママ（@reikomama.uranai）をフォロー\n"
               "② 下のリンクから公式LINEを追加")
 
 STYLE = {
@@ -135,7 +135,7 @@ def instagram_caption(fortune: dict, site_name: str) -> str:
               "ママの無料かんたん診断、受け付けてるわよ。",
               "初回限定、お一人さま一度きり。", "",
               "【来店のしかた】",
-              "① れいこママ（@hoshiyomi_koi）をフォロー",
+              "① れいこママ（@reikomama.uranai）をフォロー",
               "② プロフィールのリンクから公式LINEを追加", "",
               "保存して、明日もまた寄りなさい。", "", _style(fortune)["tags_ig"]]
     return "\n".join(lines)[:2200]
