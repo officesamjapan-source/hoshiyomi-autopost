@@ -34,7 +34,7 @@ SITE_NAME = os.environ.get("SITE_NAME") or "星よみPLANET"
 SITE_URL = os.environ.get("SITE_URL") or "https://example.com/"
 # 投稿の下にぶら下げる案内先（無料かんたん診断の公式LINE）。サイトへの案内は LINE の中で行う
 LINE_URL = os.environ.get("LINE_URL") or "https://lin.ee/ViIxT1p"
-# 画像を作らず文章だけで投稿するテーマ
+# ランキング画像を作らないテーマ（作りためた画像 assets/ を付ける）
 TEXT_ONLY = ("birthmonth", "kotodama", "kotodama_love", "koyomi", "engi")
 
 
@@ -103,7 +103,7 @@ def cmd_generate(day: date, slot: str) -> None:
                 from fortune.generate import ENGI_DIR
                 jpgs = sorted((ROOT / ENGI_DIR).glob("*.jpg"))
                 fortune["image"] = f"{ENGI_DIR}/{jpgs[0].name}" if jpgs else None
-        if theme in TEXT_ONLY:  # 画像を作らない投稿（縁起投稿は作りためた画像を使う）
+        if theme in TEXT_ONLY:  # ランキング画像を作らない投稿（作りためた画像を使う）
             (OUT / f"{theme}.json").write_text(json.dumps(fortune, ensure_ascii=False, indent=2), encoding="utf-8")
             media = fortune.get("video") or fortune.get("image") or "画像なし"
             print(f"生成しました: {fortune.get('kind', theme)}（{media}、トピック: {fortune.get('topic')}）")
