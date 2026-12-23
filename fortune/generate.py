@@ -353,7 +353,7 @@ text に本文だけを入れてください。"""
 
 
 def build_kotodama(day: date, theme: str) -> dict:
-    """朝の言霊・夜の恋の言霊。文章だけ（画像なし）。3日に1回だけ、朝の投稿に無料診断の案内を付ける。"""
+    """朝の言霊・夜の恋の言霊。写真を1枚付ける。3日に1回だけ、朝の投稿に無料診断の案内を付ける。"""
     salt = os.environ.get("RANKING_SALT") or "hoshiyomi-planet"
     rng = random.Random(f"{salt}-{theme}-{day.isoformat()}")
     seed = rng.choice(_KOTODAMA_SEEDS[theme])
@@ -372,8 +372,21 @@ def build_kotodama(day: date, theme: str) -> dict:
         "text": text, "source": source, "seed": seed,
         "with_guide": theme == "kotodama" and day.toordinal() % 3 == 0,
         "topic": "恋愛" if theme == "kotodama_love" else "言霊",
+        "image": _photo("evening" if theme == "kotodama_love" else "morning", day),
     }
 
+
+# 縁起の画像がない日・昼・夜の投稿に付ける写真（assets/photo/<朝昼夜>_NN.jpg、Gemini で作りためたもの）
+PHOTO_DIR = "assets/photo"
+
+
+def _photo(slot: str, day: date) -> str | None:
+    """morning・noon・evening の写真を、日付で順番に選ぶ。なければ None（文章だけで投稿）。"""
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parent.parent / PHOTO_DIR
+    files = sorted(root.glob(f"{slot}_*.jpg"))
+    return f"{PHOTO_DIR}/{files[day.toordinal() % len(files)].name}" if files else None
 
 # お昼の参加型（番号をコメント）。悩みの場面から始める（2026年12月24日〜）。テンプレートだけで作る（AIの費用なし）
 # （問いかけ, 選択肢, トピック）。日付で順番に回すので、同じものは28日後まで出ない
@@ -448,7 +461,7 @@ def build_koyomi(day: date) -> dict:
         lines += ["", f"今日は{'・'.join(n for n, _ in ev[:2])}よ。"]
     lines += ["", "番号だけ置いていきなさい。ママがひと言返すわ🍶"]
     return {"date": day.isoformat(), "kind": "koyomi", "title": "お昼の番号コメント", "source": "template",
-            "text": "\n".join(lines), "topic": topic}
+            "text": "\n".join(lines), "topic": topic, "image": _photo("noon", day)}
 
 # ---------- 朝の縁起投稿（2026年12月23日〜） ----------
 # 伸びている占いアカウントの型：その日の暦・行事 ＋ 縁起のいい画像 ＋ 短い言い切り ＋ コメントで参加。
