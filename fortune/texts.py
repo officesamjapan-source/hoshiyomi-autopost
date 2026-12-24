@@ -8,13 +8,13 @@ from datetime import date
 
 from . import koyomi
 
-# 投稿の下にぶら下げる、無料かんたん診断（公式LINE）の案内。このあとに LINE の URL が続く
+# 投稿の下にぶら下げる、無料かんたん診断（公式LINE）の案内。LINE の URL は貼らず、プロフィールのリンクへ誘導する（2026年12月24日に変更）
 LINE_GUIDE = ("ママの無料かんたん診断、受け付けてるわよ。\n"
               "初回限定、お一人さま一度きり。\n"
               "\n"
               "【来店のしかた】\n"
               "① れいこママ（@reikomama.uranai）をフォロー\n"
-              "② 下のリンクから公式LINEを追加")
+              "② ママのプロフィールを開いて、リンクから公式LINEを追加")
 
 STYLE = {
     "general": {
@@ -63,8 +63,8 @@ def x_post(fortune: dict) -> str:
     return "\n".join(lines)
 
 
-def x_reply(fortune: dict, site_url: str) -> str:
-    return f"{_style(fortune)['reply']}\n{site_url}"
+def x_reply(fortune: dict) -> str:
+    return _style(fortune)["reply"]
 
 
 # 星座ごとの「いちばん多く重なる誕生月」（例：牡羊座 3/21〜4/19 → 4月）
@@ -93,8 +93,8 @@ def threads_post(fortune: dict) -> str:
     return "\n".join(lines)[:500]
 
 
-def threads_reply(fortune: dict, site_url: str) -> str:
-    return f"{_style(fortune)['reply']}\n{site_url}"
+def threads_reply(fortune: dict) -> str:
+    return _style(fortune)["reply"]
 
 
 def threads_noon(fortune: dict) -> str:
