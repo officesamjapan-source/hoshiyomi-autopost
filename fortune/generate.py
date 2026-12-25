@@ -376,17 +376,23 @@ def build_kotodama(day: date, theme: str) -> dict:
     }
 
 
-# 縁起の画像がない日・昼・夜の投稿に付ける写真（assets/photo/<朝昼夜>_NN.jpg、Gemini で作りためたもの）
-PHOTO_DIR = "assets/photo"
+# 言霊・昼・夜の投稿に付ける縁起のいい画像（assets/engi/ から順番に使う）。
+# 人物（れいこママ）の写真は使わない：占いの感じがなくなるため（2026年12月26日、本人の指示）。
+# 朝・昼・夜で重ならないように分けてある。月の画像は実際の月と食い違うので入れない。
+_DAILY_IMAGES = {
+    "morning": ["hinode_01", "tensha_01", "ichiryu_01", "kaiun_01"],
+    "noon": ["mi_01", "tora_01", "kinun_01"],
+    "evening": ["en_01", "taian_01"],
+}
 
 
 def _photo(slot: str, day: date) -> str | None:
-    """morning・noon・evening の写真を、日付で順番に選ぶ。なければ None（文章だけで投稿）。"""
+    """morning・noon・evening の画像を、日付で順番に選ぶ。なければ None（文章だけで投稿）。"""
     from pathlib import Path
 
-    root = Path(__file__).resolve().parent.parent / PHOTO_DIR
-    files = sorted(root.glob(f"{slot}_*.jpg"))
-    return f"{PHOTO_DIR}/{files[day.toordinal() % len(files)].name}" if files else None
+    root = Path(__file__).resolve().parent.parent
+    files = [p for p in (f"{ENGI_DIR}/{n}.jpg" for n in _DAILY_IMAGES[slot]) if (root / p).exists()]
+    return files[day.toordinal() % len(files)] if files else None
 
 # お昼の参加型（番号をコメント）。悩みの場面から始める（2026年12月24日〜）。テンプレートだけで作る（AIの費用なし）
 # （問いかけ, 選択肢, トピック）。日付で順番に回すので、同じものは28日後まで出ない
