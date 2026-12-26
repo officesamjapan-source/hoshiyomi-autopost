@@ -558,7 +558,37 @@ def build_engi(day: date) -> dict:
     }
 
 
+# ---------- 日付を決めて作った投稿（2026年12月27日〜） ----------
+# assets/plan/posts.json に、日付・枠（morning/noon/evening）ごとの文・画像・トピック・答えが入っている。
+# その日の分があればそれを出し、なければ今までの投稿（縁起・番号コメント・恋の言霊）に戻る。
+PLAN_FILE = "assets/plan/posts.json"
+_PLAN_SLOTS = {"engi": "morning", "koyomi": "noon", "kotodama_love": "evening"}
+
+
+def load_plan() -> list[dict]:
+    from pathlib import Path
+
+    path = Path(__file__).resolve().parent.parent / PLAN_FILE
+    try:
+        return json.loads(path.read_text(encoding="utf-8")) if path.exists() else []
+    except Exception as e:  # 読めなくても、いつもの投稿・返信は止めない
+        print(f"[warn] {PLAN_FILE} を読めません: {e}")
+        return []
+
+
+def build_planned(day: date, theme: str) -> dict | None:
+    slot = _PLAN_SLOTS.get(theme)
+    for p in load_plan() if slot else []:
+        if p["date"] == day.isoformat() and p["slot"] == slot:
+            return {"date": p["date"], "kind": "plan", "title": p["title"], "source": "plan",
+                    "text": p["text"], "answer": p.get("answer"), "topic": p["topic"], "image": p["image"]}
+    return None
+
+
 def build_fortune(day: date, theme: str = "general") -> dict:
+    planned = build_planned(day, theme)
+    if planned:
+        return planned
     if theme == "engi":
         return build_engi(day)
     if theme == "birthmonth":

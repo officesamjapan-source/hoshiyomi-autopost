@@ -26,7 +26,7 @@ from datetime import datetime, timedelta, timezone
 
 import requests
 
-from .generate import MODEL, SIGNS
+from .generate import MODEL, SIGNS, load_plan
 from .posters import THREADS_API, ig_api, TIMEOUT, _check, _threads_publish
 
 POST_MAX_AGE = timedelta(days=3)       # これより古い投稿は見ない
@@ -299,6 +299,25 @@ _TEMPLATE_KOYOMI = [  # お昼の番号コメント（{choice} に選んだ答�
     "「{choice}」ね。焦らなくていいから、少しずつでいいのよ🍶",
     "「{choice}」ね。それも、あんたらしくていいじゃない🍶",
 ]
+_TEMPLATE_QUIZ = [  # 心理テスト（{choice} に選んだもの、{result} に答えが入る）
+    "「{choice}」を選んだのね。あんたは「{result}」。思い当たること、あるでしょ🍶",
+    "「{choice}」ね。答えは「{result}」よ。続きは下に書いといたから、読んでいきなさい🍶",
+    "「{choice}」にしたのね。「{result}」って出たわよ。今夜はそれを、ちょっとだけ大事にしなさい🍶",
+    "置いてってくれてありがとね。「{choice}」は「{result}」。あんたらしいじゃない🍶",
+    "「{choice}」を選ぶ子、ママは好きよ。答えは「{result}」。ゆっくり休みなさいね🍶",
+]
+_TEMPLATE_GOD = [  # 朝の神様（絵文字にも、ひと言のコメントにも合う言い方にする）
+    "置いてってくれてありがとね。ちゃんと受け取ったわよ🍶",
+    "ちゃんと見えてるわよ。今日のあんたに、いいご縁がありますように🍶",
+    "ありがとね。今日はその気持ちのまま、いってらっしゃい🍶",
+    "寄ってくれてうれしいわ。肩の力抜いて、いい一日にしなさいね🍶",
+    "ママがしっかり預かったわ。あとは、あんたのペースでいいのよ🍶",
+    "ありがとね。今日はひとつ、自分にもやさしくしなさい🍶",
+]
+# 短くても自動で返さない言葉（人がていねいに返す）
+_DANGER = ("死に", "死ぬ", "しにたい", "しにたく", "タヒ", "消えたい", "きえたい", "消えてしまいたい", "いなくなりたい",
+           "自殺", "自死", "自傷", "リスカ", "殺", "生きたくない", "生きるのがつら", "生きるのつら", "生きるのが辛",
+           "生きるの辛", "虐待", "暴力", "DV", "殴ら", "癌", "病気", "余命", "亡くな", "流産", "闘病")
 _CIRCLED = "①②③④⑤⑥⑦⑧⑨"
 
 
@@ -317,7 +336,23 @@ def _choice_from(post_text: str, comment: str) -> str | None:
     return None
 
 
+def _planned_for(post_text: str) -> dict | None:
+    """日付を決めて作った投稿（assets/plan/posts.json）なら、その内容を返す。"""
+    head = "".join(post_text.split())[:40]
+    if not head:
+        return None
+    return next((p for p in load_plan() if "".join(p["text"].split()).startswith(head)), None)
+
+
 def _template_general(post_text: str, comment: str) -> str:
+    planned = _planned_for(post_text)
+    if planned and planned.get("answer"):  # 心理テスト。答えの「1 お湯割り＝安心」から選んだものを読み取る
+        choice, _, result = (_choice_from(planned["answer"], comment) or "").partition("＝")
+        if result:
+            return random.choice(_TEMPLATE_QUIZ).format(choice=choice, result=result.strip("「」"))
+        return random.choice(_TEMPLATE_GENERAL)
+    if planned and planned["kind"] == "神様":
+        return random.choice(_TEMPLATE_GOD)
     if "番号だけ置いていきなさい" in post_text:  # お昼の暦（番号コメント）
         choice = _choice_from(post_text, comment)
         if choice:
@@ -337,6 +372,8 @@ def make_reply(post_text: str, comment: str, found: dict) -> dict:
         except Exception as e:
             print(f"[warn] Claude での返信作成に失敗、テンプレートを使います: {e}")
     if general:
+        if any(w in comment for w in _DANGER):
+            return {"action": "skip", "reason": "深刻な内容かもしれないので、人が返す", "text": ""}
         if len(comment.strip()) > 20:
             return {"action": "skip", "reason": "AIが使えず、長いコメントの中身を確かめられない", "text": ""}
         return {"action": "reply", "reason": "テンプレート", "text": _template_general(post_text, comment)}

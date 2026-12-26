@@ -50,6 +50,10 @@ def _threads_publish(params: dict, token: str, user_id: str) -> str:
     return _check(r, "Threads 公開")["id"]
 
 
+class ReplyFailed(RuntimeError):
+    """投稿はできたが、その下のコメント（心理テストの答え・案内）を出せなかった。"""
+
+
 def post_threads(text: str, image_url: str | None, reply_text: str | None,
                  token: str, user_id: str = "me", video_url: str | None = None,
                  topic: str | None = None) -> str:
@@ -70,7 +74,15 @@ def post_threads(text: str, image_url: str | None, reply_text: str | None,
         else:
             raise
     if reply_text:
-        _threads_publish({"media_type": "TEXT", "text": reply_text, "reply_to_id": post_id}, token, user_id)
+        # 投稿の直後は返信がはじかれることがあるので、少し待って3回まで試す
+        for attempt in range(1, 4):
+            time.sleep(10 * attempt)
+            try:
+                _threads_publish({"media_type": "TEXT", "text": reply_text, "reply_to_id": post_id}, token, user_id)
+                break
+            except Exception as e:
+                if attempt == 3:
+                    raise ReplyFailed(f"投稿はできたが、下のコメントを出せなかった: {e}") from e
     return post_id
 
 
