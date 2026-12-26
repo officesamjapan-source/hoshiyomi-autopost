@@ -115,6 +115,10 @@ def cmd_generate(day: date, slot: str) -> None:
 
 def _texts_for(platform: str, fortune: dict) -> tuple[str, str | None]:
     kind = fortune.get("kind")
+    if kind == "plan":  # 日付を決めて作った投稿。心理テストは答えを下のコメントに出す
+        if platform != "threads":
+            raise RuntimeError("日付を決めた投稿は Threads だけに対応しています")
+        return texts.threads_text(fortune), fortune.get("answer")
     if kind in ("kotodama", "kotodama_love", "koyomi", "engi"):
         if platform != "threads":
             raise RuntimeError("言霊・お昼の暦・縁起の投稿は Threads だけに対応しています")
@@ -176,6 +180,8 @@ def _post_one(acc: dict, fortune: dict, body: str, reply: str | None) -> str:
 
 
 def cmd_post(dry_run: bool, slot: str) -> int:
+    from fortune.posters import ReplyFailed
+
     failed, posted = [], 0
     for acc in load_accounts(slot):
         fortune = json.loads((OUT / f"{acc['theme']}.json").read_text(encoding="utf-8"))
@@ -210,7 +216,7 @@ def cmd_post(dry_run: bool, slot: str) -> int:
                 msg = _redact(str(e))
                 # ::error:: にすると、GitHub にログインしなくても実行画面の Annotations に理由が出る
                 print(f"::error title={acc['name']} 投稿失敗（{attempt}/{RETRIES}回目）::{msg}")
-                if attempt == RETRIES:
+                if attempt == RETRIES or isinstance(e, ReplyFailed):  # 投稿ずみなら、やり直すと二重になる
                     failed.append(acc["name"])
                     break
                 time.sleep(RETRY_WAIT)
