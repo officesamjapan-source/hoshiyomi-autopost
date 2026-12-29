@@ -1,7 +1,7 @@
 """SNS ごとの投稿文を作る（文字数制限に合わせる）。テーマ（総合運/恋愛運）で言葉とタグを変える。
 
 語り手は「スナック天眼のれいこママ」（2026年12月21日に「ひかり」から変更）。
-文章が主役。絵文字は1投稿につき🍶を1つまで（1行目の見出しだけ）。"""
+文章が主役。絵文字は1投稿につき🍀を1つまで（1行目の見出しだけ）。"""
 from __future__ import annotations
 
 from datetime import date
@@ -18,7 +18,7 @@ LINE_GUIDE = ("ママの無料かんたん診断、受け付けてるわよ。\n
 
 STYLE = {
     "general": {
-        "icon": "🍶",
+        "icon": "🍀",
         "tags_x": "#今日の運勢 #星座占い",
         "tags_threads": "#星座占い",
         "tags_ig": ("#今日の運勢 #星座占い #12星座 #占い #星占い #運勢 #星よみ "
@@ -26,7 +26,7 @@ STYLE = {
         "reply": LINE_GUIDE,
     },
     "love": {
-        "icon": "🍶",
+        "icon": "🍀",
         "tags_x": "#恋愛運 #星座占い",
         "tags_threads": "#恋愛運",
         "tags_ig": ("#恋愛運 #今日の恋愛運 #星座占い #12星座 #恋愛占い #占い #片思い "
@@ -107,7 +107,7 @@ def threads_noon(fortune: dict) -> str:
     else:
         kan, yomi = koyomi.kanshi(d)
         why = f"今日の干支は{kan}（{yomi}）。"
-    # 絵文字は最後の呼びかけ『🍶』の1つだけにするため、見出しには付けない
+    # 絵文字は最後の呼びかけ『🍀』の1つだけにするため、見出しには付けない
     lines = [f"{d.month}/{d.day}（{'月火水木金土日'[d.weekday()]}）{fortune['hook']}", why,
              f"そんな今日、{fortune['title']}", ""]
     lines += [f"第{s['rank']}位　{s['month']}月生まれ：{s['message']}" for s in fortune["ranking"]]
