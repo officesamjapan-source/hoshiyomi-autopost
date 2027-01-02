@@ -346,6 +346,13 @@ def _planned_for(post_text: str) -> dict | None:
 
 def _template_general(post_text: str, comment: str) -> str:
     planned = _planned_for(post_text)
+    if planned and planned.get("replies"):  # 番号の投稿。選んだ番号ごとに用意した返事から返す
+        choice = _choice_from(planned["text"], comment)
+        number = next((l.split(" ", 1)[0] for l in planned["text"].splitlines()
+                       if choice and l.partition(" ")[2].strip() == choice), None)
+        if number in planned["replies"]:
+            return random.choice(planned["replies"][number])
+        return random.choice(_TEMPLATE_GENERAL)
     if planned and planned.get("answer"):  # 心理テスト。答えの「1 お湯割り＝安心」から選んだものを読み取る
         choice, _, result = (_choice_from(planned["answer"], comment) or "").partition("＝")
         if result:
